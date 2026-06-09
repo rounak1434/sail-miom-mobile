@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/google_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -259,21 +260,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 18),
                       Consumer<AuthProvider>(
-                        builder: (_, auth, _) => OutlinedButton.icon(
+                        builder: (_, auth, _) => GoogleSignInButton(
+                          loading: auth.isLoading,
                           onPressed: auth.isLoading ? null : _googleSignIn,
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(50),
-                            backgroundColor: Colors.white,
-                            foregroundColor: const Color(0xFF1F1F1F),
-                            side: BorderSide.none,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          icon: const _GoogleG(),
-                          label: const Text('Continue with Google',
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w600)),
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -302,27 +291,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Minimal Google "G" mark for the sign-in button (no trademarked asset shipped).
-class _GoogleG extends StatelessWidget {
-  const _GoogleG();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      alignment: Alignment.center,
-      child: const Text(
-        'G',
-        style: TextStyle(
-          color: Color(0xFF4285F4),
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
         ),
       ),
     );

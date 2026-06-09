@@ -58,3 +58,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Official Google "G" logo (developers.google.com/identity/images/g-logo.png)
+    # used for the Sign in with Google button per Google's branding guidelines.
+    - assets/google_g_logo.png
