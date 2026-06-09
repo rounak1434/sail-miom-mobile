@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 /// Google's official **dark-theme** "Sign in with Google" button.
 ///
@@ -75,11 +76,10 @@ class GoogleSignInButton extends StatelessWidget {
                 child: loading
                     ? const CircularProgressIndicator(
                         strokeWidth: 2, color: _text)
-                    : Image.asset(
-                        'assets/google_g_logo.png',
+                    : SvgPicture.asset(
+                        'assets/google_g.svg',
                         width: 20,
                         height: 20,
-                        filterQuality: FilterQuality.medium,
                       ),
               ),
               const SizedBox(width: 12),

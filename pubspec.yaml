@@ -51,6 +51,9 @@ dependencies:
   # Google Sign-In (gated behind ApiConfig.googleServerClientId)
   google_sign_in: ^6.2.1
 
+  # Renders the official transparent Google "G" SVG on the sign-in button
+  flutter_svg: ^2.0.10+1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -59,6 +62,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    # Official Google "G" logo (developers.google.com/identity/images/g-logo.png)
-    # used for the Sign in with Google button per Google's branding guidelines.
-    - assets/google_g_logo.png
+    # Official transparent Google "G" logo (multicolor, no background tile),
+    # rendered on the Sign in with Google button per Google's branding.
+    - assets/google_g.svg
