@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/constants/app_colors.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
+import '../complaints/complaints_list_screen.dart';
+import '../dashboard/dashboard_screen.dart';
+import '../drawings/drawings_screen.dart';
+import '../maintenance/maintenance_screen.dart';
+import '../profile/profile_screen.dart';
+import '../work_orders/work_orders_screen.dart';
+
+class ShellScreen extends StatefulWidget {
+  const ShellScreen({super.key, this.initialTab = 0});
+  final int initialTab;
+
+  @override
+  State<ShellScreen> createState() => ShellScreenState();
+}
+
+class ShellScreenState extends State<ShellScreen> {
+  late int _tab;
+  late List<Widget> _pages;
+  late List<_NavItem> _navItems;
+
+  static ShellScreenState? of(BuildContext c) =>
+      c.findAncestorStateOfType<ShellScreenState>();
+
+  @override
+  void initState() {
+    super.initState();
+    final role =
+        context.read<AuthProvider>().user?.role.toUpperCase() ?? '';
+    if (role == 'CONTRACTOR') {
+      _pages = const [
+        DashboardScreen(),
+        ComplaintsListScreen(),
+        WorkOrdersScreen(),
+        ProfileScreen(),
+      ];
+      _navItems = const [
+        _NavItem(label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home),
+        _NavItem(label: 'Complaints', icon: Icons.description_outlined, activeIcon: Icons.description),
+        _NavItem(label: 'Work Orders', icon: Icons.assignment_outlined, activeIcon: Icons.assignment),
+        _NavItem(label: 'Profile', icon: Icons.person_outline, activeIcon: Icons.person),
+      ];
+    } else {
+      _pages = const [
+        DashboardScreen(),
+        ComplaintsListScreen(),
+        DrawingsScreen(),
+        MaintenanceScreen(),
+        ProfileScreen(),
+      ];
+      _navItems = const [
+        _NavItem(label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home),
+        _NavItem(label: 'Complaints', icon: Icons.description_outlined, activeIcon: Icons.description),
+        _NavItem(label: 'Drawings', icon: Icons.menu_book_outlined, activeIcon: Icons.menu_book),
+        _NavItem(label: 'Maint.', icon: Icons.build_outlined, activeIcon: Icons.build),
+        _NavItem(label: 'Profile', icon: Icons.person_outline, activeIcon: Icons.person),
+      ];
+    }
+    _tab = widget.initialTab.clamp(0, _pages.length - 1);
+  }
+
+  void switchTo(int i) {
+    if (i == _tab) return;
+    setState(() => _tab = i);
+  }
+
+  void _select(int i) => switchTo(i);
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = context.watch<NotificationProvider>().unreadCount;
+    return Scaffold(
+      backgroundColor: AppColors.bg1,
+      body: IndexedStack(index: _tab, children: _pages),
+      bottomNavigationBar: _BottomNav(
+        active: _tab,
+        onChange: _select,
+        complaintsBadge: unread,
+        items: _navItems,
+      ),
+    );
+  }
+}
+
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({
+    required this.active,
+    required this.onChange,
+    required this.complaintsBadge,
+    required this.items,
+  });
+  final int active;
+  final ValueChanged<int> onChange;
+  final int complaintsBadge;
+  final List<_NavItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 64,
+      decoration: const BoxDecoration(
+        color: AppColors.bg2,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: List.generate(items.length, (i) {
+          final item = items[i];
+          final selected = active == i;
+          return Expanded(
+            child: InkWell(
+              onTap: () => onChange(i),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        selected ? item.activeIcon : item.icon,
+                        size: 22,
+                        color: selected ? AppColors.orange : AppColors.t3,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w400,
+                          color: selected ? AppColors.orange : AppColors.t3,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (selected)
+                    Positioned(
+                      bottom: 6,
+                      child: Container(
+                        width: 20,
+                        height: 2.5,
+                        decoration: BoxDecoration(
+                          color: AppColors.orange,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                  if (i == 1 && complaintsBadge > 0)
+                    Positioned(
+                      top: 6,
+                      right: 26,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.red,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        constraints: const BoxConstraints(minWidth: 16),
+                        child: Text(
+                          complaintsBadge > 9 ? '9+' : '$complaintsBadge',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _NavItem {
+  const _NavItem({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+  });
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+}

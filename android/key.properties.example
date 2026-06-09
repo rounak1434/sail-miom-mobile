@@ -1,0 +1,13 @@
+# Copy this file to android/key.properties and fill in your real values.
+# DO NOT commit key.properties or the .jks keystore to git.
+#
+# Generate a keystore (one-time) from the android/ folder:
+#   keytool -genkey -v -keystore sail-miom-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias sail-miom
+#
+# Then set the values below to match what you entered.
+
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=sail-miom
+# Path to the keystore, relative to the android/app folder:
+storeFile=../sail-miom-release.jks
