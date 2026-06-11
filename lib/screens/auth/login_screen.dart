@@ -30,7 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final auth = context.read<AuthProvider>();
     final ok = await auth.login(
-      email: _emailCtrl.text,
+      identifier: _emailCtrl.text,
       password: _pwdCtrl.text,
     );
     if (!mounted) return;
@@ -266,6 +266,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => context.push(AppRoutes.signup),
+                          child: const Text(
+                            'New here? Create a House Maintenance account',
+                            style: TextStyle(color: AppColors.blue, fontSize: 13),
+                          ),
+                        ),
+                      ),
                       Center(
                         child: TextButton(
                           onPressed: _showForgotPassword,

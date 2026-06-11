@@ -21,7 +21,9 @@ import 'screens/complaints/complaint_detail_screen.dart';
 import 'screens/complaints/create_complaint_screen.dart';
 import 'screens/drawings/drawing_viewer_screen.dart';
 import 'screens/maintenance/maintenance_detail_screen.dart';
+import 'screens/auth/signup_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
+import 'screens/public/create_house_complaint_screen.dart';
 import 'screens/shell/shell_screen.dart';
 import 'screens/splash/splash_screen.dart';
 
@@ -32,7 +34,9 @@ GoRouter _buildRouter(AuthProvider auth) => GoRouter(
         if (!auth.isInitialized) return null;
         final loc = state.matchedLocation;
         final isAuthRoute =
-            loc == AppRoutes.splash || loc == AppRoutes.login;
+            loc == AppRoutes.splash ||
+            loc == AppRoutes.login ||
+            loc == AppRoutes.signup;
         if (!auth.isLoggedIn && !isAuthRoute) return AppRoutes.login;
         // Fresh login with no quick-unlock PIN → route once through PIN setup.
         if (auth.isLoggedIn &&
@@ -53,6 +57,14 @@ GoRouter _buildRouter(AuthProvider auth) => GoRouter(
         GoRoute(
           path: AppRoutes.login,
           builder: (_, _) => const LoginScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.signup,
+          builder: (_, _) => const SignupScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.createHouseComplaint,
+          builder: (_, _) => const CreateHouseComplaintScreen(),
         ),
         GoRoute(
           path: AppRoutes.pinSetup,

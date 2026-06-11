@@ -7,6 +7,7 @@ class UserModel {
     required this.role,
     this.department,
     this.phone,
+    this.phoneNumber,
     this.locationId,
     this.locationName,
     this.profilePicUrl,
@@ -20,6 +21,7 @@ class UserModel {
   final String role; // SUPERADMIN / ADMIN / ENGINEER / CONTRACTOR
   final String? department;
   final String? phone;
+  final String? phoneNumber; // login identifier (PUBLIC civilians)
   final int? locationId;
   final String? locationName;
   final String? profilePicUrl;
@@ -35,6 +37,7 @@ class UserModel {
       role: j['role'] as String? ?? 'ENGINEER',
       department: j['department'] as String?,
       phone: j['phone'] as String?,
+      phoneNumber: j['phoneNumber'] as String?,
       locationId: j['locationId'] is num ? (j['locationId'] as num).toInt() : null,
       locationName: loc is Map ? loc['name'] as String? : null,
       profilePicUrl: j['profilePicUrl'] as String?,
@@ -50,6 +53,7 @@ class UserModel {
         'role': role,
         'department': department,
         'phone': phone,
+        'phoneNumber': phoneNumber,
         'locationId': locationId,
         'locationName': locationName,
         'profilePicUrl': profilePicUrl,

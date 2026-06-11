@@ -1,6 +1,8 @@
 class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
+  static const String signup = '/signup'; // PUBLIC civilian self-registration
+  static const String createHouseComplaint = '/house-complaints/create';
   static const String pinSetup = '/pin-setup'; // first-login PIN onboarding
   static const String lock = '/lock';          // app-launch biometric/PIN unlock
   // The shell hosts the 5-tab UI (Home / Complaints / Drawings / Maint. / Profile).

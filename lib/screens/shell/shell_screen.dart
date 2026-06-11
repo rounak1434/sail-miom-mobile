@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_routes.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../complaints/complaints_list_screen.dart';
@@ -9,6 +11,7 @@ import '../dashboard/dashboard_screen.dart';
 import '../drawings/drawings_screen.dart';
 import '../maintenance/maintenance_screen.dart';
 import '../profile/profile_screen.dart';
+import '../public/public_home_screen.dart';
 import '../work_orders/work_orders_screen.dart';
 
 class ShellScreen extends StatefulWidget {
@@ -24,6 +27,7 @@ class ShellScreenState extends State<ShellScreen> {
   late List<Widget> _pages;
   late List<_NavItem> _navItems;
   late int _complaintsIndex; // which tab is Complaints (for the unread badge)
+  bool _isPublic = false;
 
   static ShellScreenState? of(BuildContext c) =>
       c.findAncestorStateOfType<ShellScreenState>();
@@ -37,16 +41,19 @@ class ShellScreenState extends State<ShellScreen> {
     const home = _NavItem(label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home);
     const complaints = _NavItem(label: 'Complaints', icon: Icons.description_outlined, activeIcon: Icons.description);
     const myComplaints = _NavItem(label: 'My Complaints', icon: Icons.description_outlined, activeIcon: Icons.description);
+    const createComplaint = _NavItem(label: 'Create', icon: Icons.add_circle_outline, activeIcon: Icons.add_circle);
     const drawings = _NavItem(label: 'Drawings', icon: Icons.menu_book_outlined, activeIcon: Icons.menu_book);
     const maint = _NavItem(label: 'Maint.', icon: Icons.build_outlined, activeIcon: Icons.build);
     const workOrders = _NavItem(label: 'Work Orders', icon: Icons.assignment_outlined, activeIcon: Icons.assignment);
     const profile = _NavItem(label: 'Profile', icon: Icons.person_outline, activeIcon: Icons.person);
 
     if (role == 'PUBLIC') {
-      // Civilians only file and track their own house-maintenance complaints.
-      _pages = const [ComplaintsListScreen(), ProfileScreen()];
-      _navItems = [myComplaints, profile];
-      _complaintsIndex = 0;
+      // Civilians: Home, Create (pushes the form), My Complaints, Profile.
+      // The Create tab (index 1) is a placeholder — tapping it pushes a route.
+      _isPublic = true;
+      _pages = const [PublicHomeScreen(), SizedBox.shrink(), ComplaintsListScreen(), ProfileScreen()];
+      _navItems = [home, createComplaint, myComplaints, profile];
+      _complaintsIndex = 2;
     } else if (role == 'CONTRACTOR') {
       _pages = const [DashboardScreen(), ComplaintsListScreen(), WorkOrdersScreen(), ProfileScreen()];
       _navItems = [home, complaints, workOrders, profile];
@@ -70,7 +77,15 @@ class ShellScreenState extends State<ShellScreen> {
     setState(() => _tab = i);
   }
 
-  void _select(int i) => switchTo(i);
+  void _select(int i) {
+    // PUBLIC "Create" tab (index 1) opens the house-complaint form as a route
+    // instead of switching to a persistent tab.
+    if (_isPublic && i == 1) {
+      context.push(AppRoutes.createHouseComplaint);
+      return;
+    }
+    switchTo(i);
+  }
 
   @override
   Widget build(BuildContext context) {

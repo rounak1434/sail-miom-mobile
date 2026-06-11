@@ -61,14 +61,15 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> login({required String email, required String password}) async {
+  Future<bool> login({required String identifier, required String password}) async {
     _isLoading = true;
     _lastError = null;
     notifyListeners();
     try {
       final resp = await ApiClient.instance.dio.post(
         ApiEndpoints.login,
-        data: {'email': email.trim(), 'password': password},
+        // Backend auto-detects email vs phone from the identifier.
+        data: {'identifier': identifier.trim(), 'password': password},
       );
       final data = resp.data as Map<String, dynamic>;
       if (data['success'] != true) {
@@ -99,6 +100,51 @@ class AuthProvider extends ChangeNotifier {
 
   /// Runs the Google Sign-In flow and exchanges the ID token with the backend.
   /// Never throws — returns a [GoogleSignInOutcome] for the UI to act on.
+  /// Civilian self-registration. Creates an immediately-active PUBLIC account
+  /// (phone required, email optional). Returns true on success.
+  Future<bool> register({
+    required String name,
+    required String phoneNumber,
+    String? email,
+    required String password,
+  }) async {
+    _isLoading = true;
+    _lastError = null;
+    notifyListeners();
+    try {
+      final resp = await ApiClient.instance.dio.post(
+        ApiEndpoints.register,
+        data: {
+          'name': name.trim(),
+          'phoneNumber': phoneNumber.trim(),
+          if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+          'password': password,
+        },
+      );
+      final data = resp.data as Map<String, dynamic>;
+      if (data['success'] != true) {
+        _lastError = data['message'] as String? ?? 'Registration failed';
+        return false;
+      }
+      final token = data['token'] as String;
+      final refresh = data['refreshToken'] as String?;
+      final userJson = data['user'] as Map<String, dynamic>;
+      await TokenStorage.instance.saveTokens(token: token, refreshToken: refresh);
+      await TokenStorage.instance.saveUserJson(jsonEncode(userJson));
+      _user = UserModel.fromJson(userJson);
+      _needsPinSetup = !(await PinService.isSet());
+      PushService.registerWithBackend();
+      PushService.flushPending();
+      return true;
+    } catch (e) {
+      _lastError = extractError(e);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<GoogleSignInOutcome> loginWithGoogle() async {
     if (!ApiConfig.googleConfigured) return GoogleSignInOutcome.notConfigured;
     _isLoading = true;

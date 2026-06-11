@@ -190,6 +190,60 @@ class ComplaintProvider extends ChangeNotifier {
     }
   }
 
+  /// Civilian (PUBLIC) house-maintenance complaint. No SAIL location/installation —
+  /// carries the resident's address/contact. The backend sets source=HOUSE from
+  /// the authenticated PUBLIC role; these fields are just the house details.
+  Future<ComplaintModel?> createHouse({
+    required String title,
+    required String description,
+    required String priority,
+    required String address,
+    String? houseOwnerName,
+    String? houseOwnerPhone,
+    String? landmark,
+  }) async {
+    final data = <String, dynamic>{
+      'title': title,
+      'description': description,
+      'priority': priority,
+      'address': address,
+      if (houseOwnerName != null && houseOwnerName.isNotEmpty) 'houseOwnerName': houseOwnerName,
+      if (houseOwnerPhone != null && houseOwnerPhone.isNotEmpty) 'houseOwnerPhone': houseOwnerPhone,
+      if (landmark != null && landmark.isNotEmpty) 'landmark': landmark,
+    };
+    try {
+      final resp = await ApiClient.instance.dio.post(ApiEndpoints.complaints, data: data);
+      final body = resp.data as Map<String, dynamic>;
+      final payload = (body['complaint'] ?? body['data'] ?? body) as Map<String, dynamic>;
+      final c = ComplaintModel.fromJson(payload);
+      _items = [c, ..._items];
+      notifyListeners();
+      return c;
+    } on DioException catch (e) {
+      if (isNetworkError(e)) {
+        await SyncQueue.instance.enqueue('create_complaint', data);
+        final optimistic = ComplaintModel.fromJson({
+          'id': 0,
+          'complaintNumber': 'Pending sync',
+          'title': title,
+          'description': description,
+          'priority': priority,
+          'status': 'OPEN',
+          'source': 'HOUSE',
+          'address': address,
+          'createdAt': DateTime.now().toIso8601String(),
+          'updatedAt': DateTime.now().toIso8601String(),
+        });
+        _items = [optimistic, ..._items];
+        notifyListeners();
+        return optimistic;
+      }
+      _error = extractError(e);
+      notifyListeners();
+      return null;
+    }
+  }
+
   void _setStatusLocally(int id, String status) {
     _items = _items.map((c) {
       if (c.id != id) return c;
