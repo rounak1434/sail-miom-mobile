@@ -61,15 +61,13 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.1
 
 # Launcher icon generation: `dart run flutter_launcher_icons`.
-# NOTE: assets/icon/app_icon.png is a brand-coloured PLACEHOLDER (orange bolt on
-# SAIL navy). Replace with the official SAIL/MIOM logo before final submission,
-# then re-run the generator.
+# Official SAIL logo (white mark on brand navy #183068).
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/icon/app_icon.png"
   min_sdk_android: 24
-  adaptive_icon_background: "#0F2A4A"
+  adaptive_icon_background: "#183068"
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
 flutter:
@@ -78,3 +76,7 @@ flutter:
     # Official transparent Google "G" logo (multicolor, no background tile),
     # rendered on the Sign in with Google button per Google's branding.
     - assets/google_g.svg
+    # Official SAIL logo — white mark (for dark surfaces: splash, login) and
+    # navy mark (for light surfaces).
+    - assets/icon/sail_logo_white.png
+    - assets/icon/sail_logo.png

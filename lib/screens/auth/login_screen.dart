@@ -130,23 +130,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Column(
                     children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: AppColors.blue.withValues(alpha: 0.12),
-                          border: Border.all(
-                            color: AppColors.blue.withValues(alpha: 0.3),
-                            width: 1.5,
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.bolt_rounded,
-                          color: AppColors.blue,
-                          size: 28,
-                        ),
+                      Image.asset(
+                        'assets/icon/sail_logo_white.png',
+                        width: 64,
+                        height: 64,
+                        filterQuality: FilterQuality.high,
                       ),
                       const SizedBox(height: 16),
                       const Text(

@@ -126,91 +126,14 @@ class _SplashScreenState extends State<SplashScreen> {
 class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(72, 72),
-      painter: _LogoPainter(),
+    // Official SAIL logo (white mark) on the dark splash background.
+    return Image.asset(
+      'assets/icon/sail_logo_white.png',
+      width: 96,
+      height: 96,
+      filterQuality: FilterQuality.high,
     );
   }
-}
-
-class _LogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    // Background rounded rect with subtle stroke.
-    final bgRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, 0, w, h),
-      const Radius.circular(18),
-    );
-    canvas.drawRRect(
-      bgRect,
-      Paint()..color = AppColors.blue.withValues(alpha: 0.12),
-    );
-    canvas.drawRRect(
-      bgRect,
-      Paint()
-        ..color = AppColors.blue.withValues(alpha: 0.3)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-
-    final stroke = Paint()
-      ..color = AppColors.blue
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    // 'S' (stylised) at x=20..32
-    final s = Path()
-      ..moveTo(20, 48)
-      ..lineTo(20, 28)
-      ..lineTo(30, 28)
-      ..lineTo(30, 34)
-      ..lineTo(26, 34)
-      ..lineTo(26, 36)
-      ..lineTo(30, 36)
-      ..lineTo(30, 48)
-      ..close();
-    canvas.drawPath(s, stroke);
-
-    // 'A' (single vertical bar)
-    canvas.drawLine(const Offset(34, 28), const Offset(34, 48), stroke);
-
-    // 'I' / 'L' combo
-    final il = Path()
-      ..moveTo(38, 28)
-      ..lineTo(38, 48)
-      ..lineTo(48, 48)
-      ..lineTo(48, 40)
-      ..lineTo(38, 40);
-    canvas.drawPath(il, stroke);
-
-    // Verified badge (orange circle + tick)
-    final badge = Paint()
-      ..color = AppColors.orange
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawCircle(const Offset(56, 52), 6, badge);
-    canvas.drawPath(
-      Path()
-        ..moveTo(53, 52)
-        ..lineTo(55, 54)
-        ..lineTo(59, 50),
-      Paint()
-        ..color = AppColors.orange
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _PulsingDots extends StatefulWidget {
