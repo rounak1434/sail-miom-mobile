@@ -58,6 +58,19 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
+
+# Launcher icon generation: `dart run flutter_launcher_icons`.
+# NOTE: assets/icon/app_icon.png is a brand-coloured PLACEHOLDER (orange bolt on
+# SAIL navy). Replace with the official SAIL/MIOM logo before final submission,
+# then re-run the generator.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  min_sdk_android: 24
+  adaptive_icon_background: "#0F2A4A"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
 flutter:
   uses-material-design: true

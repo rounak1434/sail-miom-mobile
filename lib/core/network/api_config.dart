@@ -18,9 +18,12 @@ class ApiConfig {
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 30);
 
-  /// Google OAuth Web client id (from Google Cloud Console). Empty until the
-  /// Cloud project is set up — when empty, the "Continue with Google" button is
-  /// still shown but tapping it reports that Google Sign-In isn't configured.
-  static const String googleServerClientId = '';
+  /// Google OAuth **Web** client id (from Google Cloud Console). Passed to the
+  /// google_sign_in plugin as `serverClientId`, so the ID token's audience is
+  /// this web client id — which is exactly what the backend validates
+  /// GOOGLE_CLIENT_ID against. The Android Debug/Release OAuth clients are
+  /// matched separately by package name + SHA-1, not used here.
+  static const String googleServerClientId =
+      '483588481831-560lb3vupj36rc894kotha97m159t9in.apps.googleusercontent.com';
   static bool get googleConfigured => googleServerClientId.isNotEmpty;
 }

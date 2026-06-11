@@ -50,13 +50,15 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen>
       _loading = true;
       _error = null;
     });
-    final c =
-        await context.read<ComplaintProvider>().getDetail(widget.complaintId);
+    final provider = context.read<ComplaintProvider>();
+    final c = await provider.getDetail(widget.complaintId);
     if (!mounted) return;
     setState(() {
       _complaint = c;
       _loading = false;
-      _error = c == null ? 'Complaint not found' : null;
+      // Surface the real reason (e.g. "Cannot reach server" on a DNS/network
+      // failure) instead of always claiming the complaint doesn't exist.
+      _error = c == null ? (provider.error ?? 'Complaint not found') : null;
     });
   }
 

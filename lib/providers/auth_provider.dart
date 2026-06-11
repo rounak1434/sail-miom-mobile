@@ -145,7 +145,11 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<GoogleSignInOutcome> loginWithGoogle() async {
+  /// [asPublic] true → civilian self-registration (the backend creates an
+  /// immediately-active PUBLIC account). false → internal staff path (a brand
+  /// new Google user becomes PENDING and must be approved by an admin). An
+  /// existing account always just logs in regardless of this flag.
+  Future<GoogleSignInOutcome> loginWithGoogle({bool asPublic = false}) async {
     if (!ApiConfig.googleConfigured) return GoogleSignInOutcome.notConfigured;
     _isLoading = true;
     _lastError = null;
@@ -155,6 +159,9 @@ class AuthProvider extends ChangeNotifier {
         serverClientId: ApiConfig.googleServerClientId,
         scopes: const ['email', 'profile'],
       );
+      // Sign out first so the account picker always shows (avoids silently
+      // reusing a stale cached account from a previous run).
+      await gsi.signOut();
       final account = await gsi.signIn();
       if (account == null) return GoogleSignInOutcome.cancelled; // user backed out
       final gAuth = await account.authentication;
@@ -166,7 +173,7 @@ class AuthProvider extends ChangeNotifier {
 
       final resp = await ApiClient.instance.dio.post(
         ApiEndpoints.googleAuth,
-        data: {'idToken': idToken},
+        data: {'idToken': idToken, if (asPublic) 'public': true},
       );
       final data = resp.data as Map<String, dynamic>;
       if (data['success'] != true) {

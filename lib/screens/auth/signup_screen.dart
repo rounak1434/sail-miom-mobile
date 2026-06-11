@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/google_sign_in_button.dart';
 
 /// Civilian (PUBLIC) self-registration. Phone required, email optional.
 /// Creates an immediately-active PUBLIC account via /api/auth/register.
@@ -55,6 +56,32 @@ class _SignupScreenState extends State<SignupScreen> {
       );
     }
   }
+
+  /// Civilian Google sign-up: asPublic:true → backend creates an
+  /// immediately-active PUBLIC account (or logs in an existing one).
+  Future<void> _googleSignUp() async {
+    final auth = context.read<AuthProvider>();
+    final outcome = await auth.loginWithGoogle(asPublic: true);
+    if (!mounted) return;
+    switch (outcome) {
+      case GoogleSignInOutcome.success:
+        context.go(AppRoutes.home);
+      case GoogleSignInOutcome.notConfigured:
+        _snack('Google Sign-In is not configured for this build.');
+      case GoogleSignInOutcome.pending:
+        // Shouldn't happen for a civilian (public:true is auto-active), but if an
+        // existing internal account collides, surface the approval message.
+        _snack(auth.lastError ?? 'This account is awaiting administrator approval.');
+      case GoogleSignInOutcome.cancelled:
+        break;
+      case GoogleSignInOutcome.failed:
+        _snack(auth.lastError ?? 'Google sign-up failed');
+    }
+  }
+
+  void _snack(String message) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.bg3),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +170,26 @@ class _SignupScreenState extends State<SignupScreen> {
                           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Text('Create account', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                     ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: const [
+                    Expanded(child: Divider(color: AppColors.bg3)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('OR',
+                          style: TextStyle(color: AppColors.t3, fontSize: 12, fontWeight: FontWeight.w600)),
+                    ),
+                    Expanded(child: Divider(color: AppColors.bg3)),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Consumer<AuthProvider>(
+                  builder: (_, auth, _) => GoogleSignInButton(
+                    label: 'Sign up with Google',
+                    loading: auth.isLoading,
+                    onPressed: auth.isLoading ? null : _googleSignUp,
                   ),
                 ),
                 const SizedBox(height: 16),
