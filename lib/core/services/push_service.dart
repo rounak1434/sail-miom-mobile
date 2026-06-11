@@ -16,9 +16,10 @@ import '../network/api_client.dart';
 ///    logged in) to send this device's OneSignal subscription id to the backend.
 ///  - [unregister] is called on logout.
 class PushService {
-  /// Must match ONESIGNAL_APP_ID in the backend .env.
+  /// Must match ONESIGNAL_APP_ID in the backend .env. Verified 2026-06-11
+  /// against the OneSignal "SAIL_MIOM" app that the backend REST key owns.
   static const String oneSignalAppId =
-      'd561a47c-d9c0-4081-a719-f5db4bf57d75';
+      'e52ac36b-4023-49e1-b093-33909436193b';
 
   static bool _initialized = false;
   static bool _observerAttached = false;
