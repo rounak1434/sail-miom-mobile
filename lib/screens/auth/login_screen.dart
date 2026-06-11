@@ -191,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         style: const TextStyle(color: AppColors.t1, fontSize: 15),
                         decoration: const InputDecoration(
-                          hintText: 'Employee ID or email address',
+                          hintText: 'Email or phone number',
                         ),
                         validator: (v) =>
                             (v == null || v.trim().isEmpty) ? 'Required' : null,

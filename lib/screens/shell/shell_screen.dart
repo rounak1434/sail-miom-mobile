@@ -23,6 +23,7 @@ class ShellScreenState extends State<ShellScreen> {
   late int _tab;
   late List<Widget> _pages;
   late List<_NavItem> _navItems;
+  late int _complaintsIndex; // which tab is Complaints (for the unread badge)
 
   static ShellScreenState? of(BuildContext c) =>
       c.findAncestorStateOfType<ShellScreenState>();
@@ -32,34 +33,34 @@ class ShellScreenState extends State<ShellScreen> {
     super.initState();
     final role =
         context.read<AuthProvider>().user?.role.toUpperCase() ?? '';
-    if (role == 'CONTRACTOR') {
-      _pages = const [
-        DashboardScreen(),
-        ComplaintsListScreen(),
-        WorkOrdersScreen(),
-        ProfileScreen(),
-      ];
-      _navItems = const [
-        _NavItem(label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home),
-        _NavItem(label: 'Complaints', icon: Icons.description_outlined, activeIcon: Icons.description),
-        _NavItem(label: 'Work Orders', icon: Icons.assignment_outlined, activeIcon: Icons.assignment),
-        _NavItem(label: 'Profile', icon: Icons.person_outline, activeIcon: Icons.person),
-      ];
+
+    const home = _NavItem(label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home);
+    const complaints = _NavItem(label: 'Complaints', icon: Icons.description_outlined, activeIcon: Icons.description);
+    const myComplaints = _NavItem(label: 'My Complaints', icon: Icons.description_outlined, activeIcon: Icons.description);
+    const drawings = _NavItem(label: 'Drawings', icon: Icons.menu_book_outlined, activeIcon: Icons.menu_book);
+    const maint = _NavItem(label: 'Maint.', icon: Icons.build_outlined, activeIcon: Icons.build);
+    const workOrders = _NavItem(label: 'Work Orders', icon: Icons.assignment_outlined, activeIcon: Icons.assignment);
+    const profile = _NavItem(label: 'Profile', icon: Icons.person_outline, activeIcon: Icons.person);
+
+    if (role == 'PUBLIC') {
+      // Civilians only file and track their own house-maintenance complaints.
+      _pages = const [ComplaintsListScreen(), ProfileScreen()];
+      _navItems = [myComplaints, profile];
+      _complaintsIndex = 0;
+    } else if (role == 'CONTRACTOR') {
+      _pages = const [DashboardScreen(), ComplaintsListScreen(), WorkOrdersScreen(), ProfileScreen()];
+      _navItems = [home, complaints, workOrders, profile];
+      _complaintsIndex = 1;
+    } else if (role == 'ENGINEER') {
+      // Drawings are ENGINEER-only.
+      _pages = const [DashboardScreen(), ComplaintsListScreen(), DrawingsScreen(), MaintenanceScreen(), ProfileScreen()];
+      _navItems = [home, complaints, drawings, maint, profile];
+      _complaintsIndex = 1;
     } else {
-      _pages = const [
-        DashboardScreen(),
-        ComplaintsListScreen(),
-        DrawingsScreen(),
-        MaintenanceScreen(),
-        ProfileScreen(),
-      ];
-      _navItems = const [
-        _NavItem(label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home),
-        _NavItem(label: 'Complaints', icon: Icons.description_outlined, activeIcon: Icons.description),
-        _NavItem(label: 'Drawings', icon: Icons.menu_book_outlined, activeIcon: Icons.menu_book),
-        _NavItem(label: 'Maint.', icon: Icons.build_outlined, activeIcon: Icons.build),
-        _NavItem(label: 'Profile', icon: Icons.person_outline, activeIcon: Icons.person),
-      ];
+      // STAFF (and any other internal role): Dashboard, Complaints, Maintenance — no Drawings.
+      _pages = const [DashboardScreen(), ComplaintsListScreen(), MaintenanceScreen(), ProfileScreen()];
+      _navItems = [home, complaints, maint, profile];
+      _complaintsIndex = 1;
     }
     _tab = widget.initialTab.clamp(0, _pages.length - 1);
   }
@@ -81,6 +82,7 @@ class ShellScreenState extends State<ShellScreen> {
         active: _tab,
         onChange: _select,
         complaintsBadge: unread,
+        badgeIndex: _complaintsIndex,
         items: _navItems,
       ),
     );
@@ -92,11 +94,13 @@ class _BottomNav extends StatelessWidget {
     required this.active,
     required this.onChange,
     required this.complaintsBadge,
+    required this.badgeIndex,
     required this.items,
   });
   final int active;
   final ValueChanged<int> onChange;
   final int complaintsBadge;
+  final int badgeIndex;
   final List<_NavItem> items;
 
   @override
@@ -150,7 +154,7 @@ class _BottomNav extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (i == 1 && complaintsBadge > 0)
+                  if (i == badgeIndex && complaintsBadge > 0)
                     Positioned(
                       top: 6,
                       right: 26,
