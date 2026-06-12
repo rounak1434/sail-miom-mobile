@@ -24,6 +24,6 @@ class ApiConfig {
   /// GOOGLE_CLIENT_ID against. The Android Debug/Release OAuth clients are
   /// matched separately by package name + SHA-1, not used here.
   static const String googleServerClientId =
-      '483588481831-560lb3vupj36rc894kotha97m159t9in.apps.googleusercontent.com';
+      '90263546397-8cb2bdr53qub3jmlchua5dffutnp097m.apps.googleusercontent.com';
   static bool get googleConfigured => googleServerClientId.isNotEmpty;
 }
