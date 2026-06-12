@@ -1,14 +1,17 @@
 class ApiEndpoints {
   static const String login = '/api/auth/login';
-  static const String register = '/api/auth/register';
   static const String googleAuth = '/api/auth/google';
   static const String logout = '/api/auth/logout';
   static const String refresh = '/api/auth/refresh';
   static const String changePassword = '/api/auth/change-password';
+  static const String forgotPassword = '/api/auth/forgot-password';
+  static const String resetPassword = '/api/auth/reset-password';
 
   static const String dashboardStats = '/api/dashboard/stats';
 
   static const String complaints = '/api/complaints';
+  // PUBLIC, no-auth civilian guest complaint submission.
+  static const String guestComplaint = '/api/complaints/guest';
   static String complaint(int id) => '/api/complaints/$id';
   static String complaintStatus(int id) => '/api/complaints/$id/status';
   static String complaintAttachments(int id) => '/api/complaints/$id/attachments';

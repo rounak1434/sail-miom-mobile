@@ -244,6 +244,49 @@ class ComplaintProvider extends ChangeNotifier {
     }
   }
 
+  /// Civilian GUEST complaint — no login, no account. Posts the guest's contact
+  /// details + issue to the public endpoint and returns the reference number to
+  /// show the guest (there is no in-app tracking for guests). Returns null on
+  /// failure with [error] set. No offline queue — a guest has no session to replay.
+  Future<String?> createGuest({
+    required String name,
+    required String phone,
+    required String address,
+    String? email,
+    required String title,
+    required String description,
+    required String priority,
+    String? landmark,
+  }) async {
+    _error = null;
+    final data = <String, dynamic>{
+      'name': name.trim(),
+      'phone': phone.trim(),
+      'address': address.trim(),
+      'title': title.trim(),
+      'description': description.trim(),
+      'priority': priority,
+      if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+      if (landmark != null && landmark.trim().isNotEmpty) 'landmark': landmark.trim(),
+    };
+    try {
+      final resp = await ApiClient.instance.dio.post(ApiEndpoints.guestComplaint, data: data);
+      final body = resp.data as Map<String, dynamic>;
+      final payload = (body['data'] ?? body) as Map<String, dynamic>;
+      final ref = (payload['referenceNumber'] ?? payload['complaintNumber'])?.toString();
+      if (body['success'] == false || ref == null) {
+        _error = body['message'] as String? ?? 'Could not submit complaint';
+        notifyListeners();
+        return null;
+      }
+      return ref;
+    } catch (e) {
+      _error = extractError(e);
+      notifyListeners();
+      return null;
+    }
+  }
+
   void _setStatusLocally(int id, String status) {
     _items = _items.map((c) {
       if (c.id != id) return c;

@@ -98,43 +98,23 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  /// Runs the Google Sign-In flow and exchanges the ID token with the backend.
-  /// Never throws — returns a [GoogleSignInOutcome] for the UI to act on.
-  /// Civilian self-registration. Creates an immediately-active PUBLIC account
-  /// (phone required, email optional). Returns true on success.
-  Future<bool> register({
-    required String name,
-    required String phoneNumber,
-    String? email,
-    required String password,
-  }) async {
+  /// Requests an email-based password reset. The backend always responds 200
+  /// with a generic message (no account enumeration), so this returns true
+  /// whenever the request was accepted. The UI shows a "check your email" note.
+  Future<bool> requestPasswordReset(String email) async {
     _isLoading = true;
     _lastError = null;
     notifyListeners();
     try {
       final resp = await ApiClient.instance.dio.post(
-        ApiEndpoints.register,
-        data: {
-          'name': name.trim(),
-          'phoneNumber': phoneNumber.trim(),
-          if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
-          'password': password,
-        },
+        ApiEndpoints.forgotPassword,
+        data: {'email': email.trim()},
       );
       final data = resp.data as Map<String, dynamic>;
       if (data['success'] != true) {
-        _lastError = data['message'] as String? ?? 'Registration failed';
+        _lastError = data['message'] as String? ?? 'Could not send reset email';
         return false;
       }
-      final token = data['token'] as String;
-      final refresh = data['refreshToken'] as String?;
-      final userJson = data['user'] as Map<String, dynamic>;
-      await TokenStorage.instance.saveTokens(token: token, refreshToken: refresh);
-      await TokenStorage.instance.saveUserJson(jsonEncode(userJson));
-      _user = UserModel.fromJson(userJson);
-      _needsPinSetup = !(await PinService.isSet());
-      PushService.registerWithBackend();
-      PushService.flushPending();
       return true;
     } catch (e) {
       _lastError = extractError(e);
@@ -145,11 +125,12 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  /// [asPublic] true → civilian self-registration (the backend creates an
-  /// immediately-active PUBLIC account). false → internal staff path (a brand
-  /// new Google user becomes PENDING and must be approved by an admin). An
-  /// existing account always just logs in regardless of this flag.
-  Future<GoogleSignInOutcome> loginWithGoogle({bool asPublic = false}) async {
+  /// Runs the Google Sign-In flow and exchanges the ID token with the backend.
+  /// Never throws — returns a [GoogleSignInOutcome] for the UI to act on. A brand
+  /// new Google user becomes PENDING and must be approved by an admin; an
+  /// existing active account simply logs in. (Civilian Google signup was
+  /// removed — civilians file complaints as guests.)
+  Future<GoogleSignInOutcome> loginWithGoogle() async {
     if (!ApiConfig.googleConfigured) return GoogleSignInOutcome.notConfigured;
     _isLoading = true;
     _lastError = null;
@@ -173,7 +154,7 @@ class AuthProvider extends ChangeNotifier {
 
       final resp = await ApiClient.instance.dio.post(
         ApiEndpoints.googleAuth,
-        data: {'idToken': idToken, if (asPublic) 'public': true},
+        data: {'idToken': idToken},
       );
       final data = resp.data as Map<String, dynamic>;
       if (data['success'] != true) {

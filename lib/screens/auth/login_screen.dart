@@ -86,28 +86,6 @@ class _LoginScreenState extends State<LoginScreen> {
         SnackBar(content: Text(message), backgroundColor: AppColors.bg3),
       );
 
-  void _showForgotPassword() {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.bg2,
-        title: const Text('Forgot password?',
-            style: TextStyle(color: AppColors.t1, fontSize: 16)),
-        content: const Text(
-          'Passwords are managed by the SAIL-MIOM IT Admin. Please contact your '
-          'administrator to have your password reset.',
-          style: TextStyle(color: AppColors.t2, fontSize: 13, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -253,19 +231,31 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: auth.isLoading ? null : _googleSignIn,
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      Center(
-                        child: TextButton(
-                          onPressed: () => context.push(AppRoutes.signup),
-                          child: const Text(
-                            'New here? Create a House Maintenance account',
-                            style: TextStyle(color: AppColors.blue, fontSize: 13),
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push(AppRoutes.civilianGuest),
+                        icon: const Icon(Icons.person_outline, size: 18),
+                        label: const Text('Continue As Civilian'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(50),
+                          foregroundColor: AppColors.t1,
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),
+                      const SizedBox(height: 6),
+                      const Center(
+                        child: Text(
+                          'File a complaint without an account',
+                          style: TextStyle(color: AppColors.t3, fontSize: 11),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       Center(
                         child: TextButton(
-                          onPressed: _showForgotPassword,
+                          onPressed: () => context.push(AppRoutes.forgotPassword),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.blue,
                           ),
@@ -275,7 +265,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 12),
                       const Center(
                         child: Text(
-                          'Accounts are managed by SAIL-MIOM IT Admin',
+                          'Staff accounts are managed by SAIL-MIOM IT Admin',
                           style: TextStyle(
                             color: AppColors.t3,
                             fontSize: 11,

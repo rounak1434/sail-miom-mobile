@@ -1,7 +1,8 @@
 class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
-  static const String signup = '/signup'; // PUBLIC civilian self-registration
+  static const String forgotPassword = '/forgot-password';
+  static const String civilianGuest = '/civilian-complaint'; // no-login guest complaint
   static const String createHouseComplaint = '/house-complaints/create';
   static const String pinSetup = '/pin-setup'; // first-login PIN onboarding
   static const String lock = '/lock';          // app-launch biometric/PIN unlock
