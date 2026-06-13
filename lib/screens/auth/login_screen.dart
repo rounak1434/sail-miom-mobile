@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_routes.dart';
+import '../../core/utils/startup_trace.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/google_sign_in_button.dart';
 
@@ -18,6 +19,12 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _pwdCtrl = TextEditingController();
   bool _obscure = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => bootLog('login screen rendered'));
+  }
 
   @override
   void dispose() {
@@ -112,6 +119,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         'assets/icon/sail_logo_white.png',
                         width: 64,
                         height: 64,
+                        cacheWidth: 192,
+                        cacheHeight: 192,
                         filterQuality: FilterQuality.high,
                       ),
                       const SizedBox(height: 16),
@@ -250,6 +259,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           'File a complaint without an account',
                           style: TextStyle(color: AppColors.t3, fontSize: 11),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push(AppRoutes.trackComplaint),
+                        icon: const Icon(Icons.search, size: 18),
+                        label: const Text('Track Complaint'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(50),
+                          foregroundColor: AppColors.t1,
+                          side: const BorderSide(color: AppColors.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),

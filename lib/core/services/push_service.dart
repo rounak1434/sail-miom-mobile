@@ -4,6 +4,7 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import '../constants/api_endpoints.dart';
 import '../network/api_client.dart';
+import '../utils/startup_trace.dart';
 
 /// Handles OneSignal push-notification setup, device registration, and
 /// deep-linking when a notification is tapped.
@@ -31,9 +32,11 @@ class PushService {
     if (_initialized) return;
     _initialized = true;
     try {
+      bootLog('OneSignal init start');
       OneSignal.Debug.setLogLevel(OSLogLevel.none);
       OneSignal.initialize(oneSignalAppId);
       await OneSignal.Notifications.requestPermission(true);
+      bootLog('OneSignal init done');
 
       // Deep-link when a notification is tapped.
       OneSignal.Notifications.addClickListener((event) {

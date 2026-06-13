@@ -12,6 +12,8 @@ class ApiEndpoints {
   static const String complaints = '/api/complaints';
   // PUBLIC, no-auth civilian guest complaint submission.
   static const String guestComplaint = '/api/complaints/guest';
+  // PUBLIC, no-auth complaint tracking (complaint number + phone).
+  static const String trackComplaint = '/api/complaints/track';
   static String complaint(int id) => '/api/complaints/$id';
   static String complaintStatus(int id) => '/api/complaints/$id/status';
   static String complaintAttachments(int id) => '/api/complaints/$id/attachments';

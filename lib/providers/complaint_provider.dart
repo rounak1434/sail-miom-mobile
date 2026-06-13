@@ -287,6 +287,37 @@ class ComplaintProvider extends ChangeNotifier {
     }
   }
 
+  /// Public complaint tracking — no login. Returns the complaint detail map on
+  /// success (number, status, priority, category, dates, assignedRole/User,
+  /// description, timeline) or null with [error] set (404 = wrong number/phone).
+  Future<Map<String, dynamic>?> trackComplaint({
+    required String complaintNumber,
+    required String phone,
+  }) async {
+    _error = null;
+    try {
+      final resp = await ApiClient.instance.dio.post(
+        ApiEndpoints.trackComplaint,
+        data: {'complaintNumber': complaintNumber.trim(), 'phone': phone.trim()},
+      );
+      final body = resp.data as Map<String, dynamic>;
+      if (body['success'] == true && body['data'] != null) {
+        return Map<String, dynamic>.from(body['data'] as Map);
+      }
+      _error = body['message'] as String? ?? 'Complaint not found';
+      return null;
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      _error = (data is Map && data['message'] is String)
+          ? data['message'] as String
+          : extractError(e);
+      return null;
+    } catch (e) {
+      _error = extractError(e);
+      return null;
+    }
+  }
+
   void _setStatusLocally(int id, String status) {
     _items = _items.map((c) {
       if (c.id != id) return c;

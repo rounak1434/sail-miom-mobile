@@ -3,6 +3,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String forgotPassword = '/forgot-password';
   static const String civilianGuest = '/civilian-complaint'; // no-login guest complaint
+  static const String trackComplaint = '/track-complaint';   // no-login complaint tracking
   static const String createHouseComplaint = '/house-complaints/create';
   static const String pinSetup = '/pin-setup'; // first-login PIN onboarding
   static const String lock = '/lock';          // app-launch biometric/PIN unlock

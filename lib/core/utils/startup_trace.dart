@@ -10,3 +10,14 @@ void traceStartup(String tag) {
     debugPrint('STARTUP +${_sw.elapsedMilliseconds}ms: $tag');
   }
 }
+
+/// Release-SAFE boot log. Unlike [traceStartup] this also emits in release
+/// builds (via dart:developer, visible in logcat) so a stuck launch / watchdog
+/// timeout is diagnosable in production, not just debug.
+void bootLog(String message) {
+  // Use print (not developer.log) so the line surfaces in `adb logcat` for
+  // RELEASE/AOT builds too — developer.log is a no-op without an attached VM
+  // service, which is why release startup traces were invisible.
+  // ignore: avoid_print
+  print('STARTUP +${_sw.elapsedMilliseconds}ms: $message');
+}

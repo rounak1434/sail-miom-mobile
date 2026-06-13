@@ -26,32 +26,70 @@ class _SplashScreenState extends State<SplashScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _boot());
   }
 
+  // Hard ceiling on the whole startup decision. The only awaits before
+  // navigation are flutter_secure_storage reads (token / PIN / biometric flags),
+  // which can stall on some physical devices (cold Android Keystore) and would
+  // otherwise hang the splash forever → ANR. This watchdog guarantees we ALWAYS
+  // navigate within this budget; on timeout we fall through to the login screen.
+  static const Duration _bootBudget = Duration(seconds: 10);
+
   Future<void> _boot() async {
     traceStartup('splash _boot start');
+    bootLog('boot start');
     setState(() => _fade = 1);
-    final auth = context.read<AuthProvider>();
-    await auth.init();
-    traceStartup('auth.init done (loggedIn=${auth.isLoggedIn})');
-    if (!mounted) return;
 
     String dest;
-    if (!auth.isLoggedIn) {
+    try {
+      dest = await _decideDestination().timeout(
+        _bootBudget,
+        onTimeout: () {
+          bootLog('WATCHDOG: startup exceeded ${_bootBudget.inSeconds}s → login');
+          return AppRoutes.login;
+        },
+      );
+    } catch (e) {
+      // Never let a startup failure trap the user on the splash.
+      bootLog('boot error: $e → login');
       dest = AppRoutes.login;
-    } else {
-      // Decide lock routing from FAST secure-storage flags only. The biometric
-      // availability check (a slow local_auth platform call) and the actual
-      // prompt happen on the Lock screen, off the startup critical path.
-      final pinSet = await PinService.isSet();
-      final bioEnabled = await BiometricService.isEnabled();
-      dest = (pinSet || bioEnabled) ? AppRoutes.lock : AppRoutes.home;
     }
-    traceStartup('navigate → $dest');
+
     if (!mounted) return;
+    traceStartup('navigate → $dest');
+    bootLog('navigate → $dest');
     context.go(dest);
 
     // Start heavy background services ONLY after navigation, so OneSignal init
     // and offline-cache loading never compete with the startup/auth path.
-    _startBackgroundServices(auth.isLoggedIn);
+    if (!mounted) return;
+    _startBackgroundServices(context.read<AuthProvider>().isLoggedIn);
+  }
+
+  /// Resolves the first route. Each secure-storage read is individually
+  /// timeout-guarded with a safe default, so a single slow Keystore call can't
+  /// wedge boot; the outer [_bootBudget] is the absolute backstop.
+  Future<String> _decideDestination() async {
+    final auth = context.read<AuthProvider>();
+    bootLog('auth.init start');
+    await auth.init().timeout(
+      const Duration(seconds: 8),
+      onTimeout: () => bootLog('auth.init TIMEOUT (8s)'),
+    );
+    bootLog('auth.init done (loggedIn=${auth.isLoggedIn})');
+    traceStartup('auth.init done (loggedIn=${auth.isLoggedIn})');
+    if (!auth.isLoggedIn) return AppRoutes.login;
+
+    // Decide lock routing from FAST secure-storage flags only. The biometric
+    // availability check (a slow local_auth platform call) and the actual
+    // prompt happen on the Lock screen, off the startup critical path.
+    // PIN + biometric flags are independent reads → fetch in PARALLEL to halve
+    // the platform round-trips on the startup path.
+    bootLog('lock-flags read start');
+    final flags = await Future.wait([
+      PinService.isSet().timeout(const Duration(seconds: 3), onTimeout: () => false),
+      BiometricService.isEnabled().timeout(const Duration(seconds: 3), onTimeout: () => false),
+    ]);
+    bootLog('lock-flags read done (pin=${flags[0]} bio=${flags[1]})');
+    return (flags[0] || flags[1]) ? AppRoutes.lock : AppRoutes.home;
   }
 
   void _startBackgroundServices(bool loggedIn) {
@@ -131,6 +169,10 @@ class _Logo extends StatelessWidget {
       'assets/icon/sail_logo_white.png',
       width: 96,
       height: 96,
+      // Source PNG is 550×550; decode at display size (≈3x dpr) instead of full
+      // res so the first frame doesn't raster a 1.2 MB bitmap.
+      cacheWidth: 288,
+      cacheHeight: 288,
       filterQuality: FilterQuality.high,
     );
   }

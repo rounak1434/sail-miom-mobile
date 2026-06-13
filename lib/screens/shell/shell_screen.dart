@@ -54,19 +54,20 @@ class ShellScreenState extends State<ShellScreen> {
       _pages = const [PublicHomeScreen(), SizedBox.shrink(), ComplaintsListScreen(), ProfileScreen()];
       _navItems = [home, createComplaint, myComplaints, profile];
       _complaintsIndex = 2;
-    } else if (role == 'CONTRACTOR') {
-      _pages = const [DashboardScreen(), ComplaintsListScreen(), WorkOrdersScreen(), ProfileScreen()];
-      _navItems = [home, complaints, workOrders, profile];
+    } else if (role == 'SUPERADMIN' || role == 'ADMIN' || role == 'ENGINEER') {
+      // Home, Complaints, Drawings, Maintenance, Work Orders, Profile.
+      _pages = const [DashboardScreen(), ComplaintsListScreen(), DrawingsScreen(), MaintenanceScreen(), WorkOrdersScreen(), ProfileScreen()];
+      _navItems = [home, complaints, drawings, maint, workOrders, profile];
       _complaintsIndex = 1;
-    } else if (role == 'ENGINEER') {
-      // Drawings are ENGINEER-only.
-      _pages = const [DashboardScreen(), ComplaintsListScreen(), DrawingsScreen(), MaintenanceScreen(), ProfileScreen()];
-      _navItems = [home, complaints, drawings, maint, profile];
+    } else if (role == 'STAFF' || role == 'CONTRACTOR') {
+      // Home, Complaints, Maintenance, Work Orders, Profile — NO Drawings.
+      _pages = const [DashboardScreen(), ComplaintsListScreen(), MaintenanceScreen(), WorkOrdersScreen(), ProfileScreen()];
+      _navItems = [home, complaints, maint, workOrders, profile];
       _complaintsIndex = 1;
     } else {
-      // STAFF (and any other internal role): Dashboard, Complaints, Maintenance — no Drawings.
-      _pages = const [DashboardScreen(), ComplaintsListScreen(), MaintenanceScreen(), ProfileScreen()];
-      _navItems = [home, complaints, maint, profile];
+      // Unknown internal role → safe minimal set.
+      _pages = const [DashboardScreen(), ComplaintsListScreen(), ProfileScreen()];
+      _navItems = [home, complaints, profile];
       _complaintsIndex = 1;
     }
     _tab = widget.initialTab.clamp(0, _pages.length - 1);
